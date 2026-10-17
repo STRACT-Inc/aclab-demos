@@ -4,8 +4,11 @@ import { join } from "node:path";
 import { secretsOf } from "./config.mjs";
 import { redactJson } from "./redact.mjs";
 
-export function writeResults(name, observations, config) {
-  const redacted = redactJson(observations, { shopDomain: config.shopDomain, secrets: secretsOf(config) });
+export function writeResults(name, observations, config, extraSecrets = []) {
+  const redacted = redactJson(observations, {
+    shopDomain: config.shopDomain,
+    secrets: [...secretsOf(config), ...extraSecrets],
+  });
   mkdirSync("results", { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const file = join("results", `${name}-${stamp}.jsonl`);

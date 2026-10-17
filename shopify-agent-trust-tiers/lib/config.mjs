@@ -1,4 +1,6 @@
-export const TIERS = ["anonymous", "signed", "token"];
+// buyer は Token の変種。Dev Dashboard のクライアントで Shop の買い手を OAuth し、
+// buyer-linked token(scripts/buyer-link.mjs)を Bearer に使う
+export const TIERS = ["anonymous", "signed", "token", "buyer"];
 
 // Shopify がチュートリアル用に公開しているプロフィール。cart と checkout の両方を宣言している
 export const EXAMPLE_PROFILE_URL =
@@ -10,6 +12,7 @@ const TIER_ENV = {
   anonymous: [],
   signed: ["UCP_SIGNING_KEY_JWK", "AGENT_PROFILE_URL"],
   token: ["SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"],
+  buyer: ["BUYER_LINKED_TOKEN"],
 };
 
 function required(env, name) {
@@ -31,6 +34,9 @@ export function loadConfig(env = process.env) {
     clientId: env.SHOPIFY_CLIENT_ID || null,
     clientSecret: env.SHOPIFY_CLIENT_SECRET || null,
     buyerIp: env.BUYER_IP || null,
+    buyerLinkedToken: env.BUYER_LINKED_TOKEN || null,
+    // buyer-link が Shop の同意画面から戻ってくる先。Dev Dashboard のクライアントに同じ値を登録する
+    redirectUri: env.OAUTH_REDIRECT_URI || "http://localhost:8788/callback",
   };
 }
 
@@ -45,5 +51,5 @@ export function missingFor(tier, config) {
 
 /** ログから伏せる値の一覧 */
 export function secretsOf(config) {
-  return [config.clientSecret, config.clientId, config.signingKeyJwk?.d];
+  return [config.clientSecret, config.clientId, config.signingKeyJwk?.d, config.buyerLinkedToken];
 }

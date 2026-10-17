@@ -62,6 +62,24 @@ cloudflared tunnel --url http://localhost:8787
 
 署名の組み立てで注意する点が 1 つあります。状態を変えるツール(`create_cart`、`create_checkout`、`update_*`、`cancel_*`、`complete_checkout`)では、`Idempotency-Key` ヘッダーを付けて署名対象に含める必要があります。無いと `HTTP signature error: signature_missing` になります。`get_cart` のような読み取りでは不要です。
 
+### buyer-linked token で complete_checkout を試す
+
+Token ティアの Bearer には 2 種類あります。`run-flow` が使うのはエージェント単体の client credentials のトークンで、購入者の身元は乗っていません。Shopify にはもう 1 つ、Shop にログインした購入者の身元を乗せる [buyer-linked token](https://shopify.dev/docs/agents/profiles/buyer-linked-tokens) があります。Shop を委任 IdP にした OAuth、RFC 8693 のトークン交換、RFC 7523 の引き換えの 3 段で取ります。
+
+```sh
+# 1. Shop の同意画面の URL が出るので、ブラウザで開いて Shop にログインし、同意する
+#    http://localhost:8788/callback で認可コードを受け取り、ストア向けの buyer-linked token を .env.buyer に書く
+pnpm buyer-link
+
+# 2. 0 円・配送不要の商品で checkout を ready_for_complete まで進め、支払い情報なしで complete_checkout を送る
+#    エージェント単体の Token(token)と buyer-linked token(buyer)を続けて実行して比べる
+node --env-file=.env --env-file=.env.buyer scripts/probe-complete.mjs --tier both --variant gid://shopify/ProductVariant/...
+```
+
+`buyer-link` には、Dev Dashboard の API キーに `http://localhost:8788/callback`(`OAUTH_REDIRECT_URI` で変更可)を redirect URI として登録しておく必要があります。登録が無いと Shop の同意画面は `invalid_request` を返します。buyer-linked token の有効期限は 60 分で、更新はできません。切れたら `buyer-link` をやり直します。
+
+`probe-complete` は、`create_checkout` が連絡先の不足を返したときだけ `update_checkout` でメールアドレスを入れます。buyer-linked token で連絡先や住所が最初から埋まるなら、その更新は飛び、応答の `buyer` と `fulfillment` が `results/` に残ります。
+
 ### レート制限を見る
 
 ```sh
@@ -81,6 +99,8 @@ node --env-file=.env scripts/probe-rate-limit.mjs --tier anonymous --max 30
 | `UCP_SIGNING_KEY_JWK` | Signed | `pnpm gen-key` が出力する秘密鍵 |
 | `SHOPIFY_CLIENT_ID` / `SHOPIFY_CLIENT_SECRET` | Token | Dev Dashboard の API キー |
 | `BUYER_IP` | Token | 買い手の IP アドレス。`Shopify-Buyer-IP` ヘッダーとして送る。無いと Token の呼び出しは 422 で弾かれる |
+| `BUYER_LINKED_TOKEN` | buyer | `pnpm buyer-link` が `.env.buyer` に書く。`--env-file=.env.buyer` を足して読む |
+| `OAUTH_REDIRECT_URI` | (optional) | `buyer-link` が認可コードを受け取る URL。既定は `http://localhost:8788/callback` |
 
 ## 出力
 
@@ -91,10 +111,11 @@ node --env-file=.env scripts/probe-rate-limit.mjs --tier anonymous --max 30
 ```
 lib/config.mjs      環境変数の読み込みと、ティアごとに必要な設定
 lib/tiers.mjs       ティアごとのヘッダー(Bearer トークンの取得を含む)
+lib/buyer-link.mjs  buyer-linked token の 3 段(ディスカバリー、OAuth、トークン交換、引き換え)
 lib/signature.mjs   RFC 9421 の署名(Content-Digest、signature base、ES256)
 lib/mcp.mjs         MCP の呼び出しと、応答から比べる項目の抜き出し
 lib/redact.mjs      ログの伏せ字
 lib/record.mjs      JSONL への保存と表の整形
-scripts/            gen-key、serve-profile、run-flow、probe-rate-limit
+scripts/            gen-key、serve-profile、run-flow、probe-rate-limit、buyer-link、probe-complete
 test/               node --test のテスト
 ```

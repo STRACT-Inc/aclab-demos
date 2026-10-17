@@ -59,6 +59,10 @@ export function summarize(json) {
       content: m.content,
     })),
     totals: resource.totals ?? null,
+    // 買い手の身元で個人化されるかを見る項目。buyer-linked token で連絡先や住所が埋まるかを比べる
+    buyer: resource.buyer ?? null,
+    fulfillment: resource.fulfillment ?? null,
+    order: resource.order ?? null,
   };
 }
 

@@ -16,6 +16,21 @@ export function decodeJwtPayload(token) {
   }
 }
 
+/**
+ * JWT のクレームから買い手を特定できるものを伏せる。
+ * buyer-linked token は最上位の sub や email ではなく、act.sub(Shop のユーザー ID)と
+ * shop.encrypted_identifiers に買い手を乗せている(2026-10-17 実測)
+ */
+export function buyerSafeClaims(payload) {
+  const { sub, email, act, shop, ...rest } = payload;
+  const out = { ...rest };
+  if (sub != null) out.sub = "{redacted}";
+  if (email != null) out.email = "{redacted}";
+  if (act) out.act = { ...act, ...(act.sub != null ? { sub: "{redacted}" } : {}) };
+  if (shop) out.shop = Object.fromEntries(Object.keys(shop).map((k) => [k, "{redacted}"]));
+  return out;
+}
+
 export async function fetchAccessToken(config, fetchImpl = fetch) {
   if (cachedToken) return cachedToken;
   const res = await fetchImpl(TOKEN_ENDPOINT, {
@@ -50,12 +65,14 @@ export async function tierHeaders(tier, { config, url, bodyBytes, idempotencyKey
       privateJwk: config.signingKeyJwk,
     });
   }
-  if (tier === "token") {
-    // Token では Shopify-Buyer-IP が無いと HTTP 422 "Missing required buyer IP header" で弾かれる(実測)。
+  if (tier === "token" || tier === "buyer") {
+    // token はエージェント単体の client credentials、buyer は買い手の身元を乗せた buyer-linked token。
+    // どちらも Shopify-Buyer-IP が無いと HTTP 422 "Missing required buyer IP header" で弾かれる(実測)。
     // 公式ドキュメントの Checkout MCP のページとチュートリアルの例には載っていない
+    const token = tier === "buyer" ? config.buyerLinkedToken : await fetchAccessToken(config);
     return {
       "content-type": "application/json",
-      authorization: `Bearer ${await fetchAccessToken(config)}`,
+      authorization: `Bearer ${token}`,
       ...(config.buyerIp ? { "shopify-buyer-ip": config.buyerIp } : {}),
     };
   }

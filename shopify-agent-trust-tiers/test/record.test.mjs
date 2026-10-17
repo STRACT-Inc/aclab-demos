@@ -63,6 +63,9 @@ test("should_separate_transport_refusals_from_checkout_outcomes", () => {
           { type: "error", code: "payment_required", severity: "requires_buyer_input", content: undefined },
         ],
         totals: null,
+        buyer: null,
+        fulfillment: null,
+        order: null,
       },
     },
   ];
