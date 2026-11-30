@@ -1,0 +1,4 @@
+node_modules/
+.ucp/
+# pnpm run setup:claude が作る(claude-settings.json と ucp-cli 同梱の手順書から)
+.claude/

@@ -1,0 +1,33 @@
+{
+  "test_fixtures": {
+    "valid_item": {
+      "sku": "tea-gyokuro-50g",
+      "expected_price": "2800",
+      "quantity": 1
+    },
+    "valid_discount_code": "WELCOME10",
+    "expected_discount_percentage": 10.0,
+    "free_shipping_min_subtotal": 5000,
+    "dynamic_fulfillment": {
+      "domestic": {
+        "destination": {
+          "street_address": "千代田1-1",
+          "address_locality": "千代田区",
+          "address_region": "東京都",
+          "postal_code": "100-0001",
+          "address_country": "JP"
+        },
+        "expected_option_id": "jp-standard"
+      }
+    }
+  },
+  "shipping_locations": {
+    "domestic_destination": {
+      "street": "千代田1-1",
+      "city": "千代田区",
+      "state": "東京都",
+      "postal_code": "100-0001",
+      "country": "JP"
+    }
+  }
+}

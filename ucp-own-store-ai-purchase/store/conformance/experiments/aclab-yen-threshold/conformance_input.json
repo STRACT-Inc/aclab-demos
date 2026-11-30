@@ -1,0 +1,16 @@
+{
+  "ucp_version": "2026-04-08",
+  "required_capabilities": [
+    "dev.ucp.shopping.checkout",
+    "dev.ucp.shopping.order",
+    "dev.ucp.shopping.discount",
+    "dev.ucp.shopping.fulfillment",
+    "dev.ucp.shopping.buyer_consent"
+  ],
+  "currency": "JPY",
+  "items": [
+    { "id": "tea-gyokuro-50g", "title": "玉露 50g", "price": 2800 }
+  ],
+  "out_of_stock_item": { "id": "kitchen-drip-kettle", "title": "ドリップケトル" },
+  "non_existent_item": { "id": "no-such-item", "title": "存在しない商品" }
+}

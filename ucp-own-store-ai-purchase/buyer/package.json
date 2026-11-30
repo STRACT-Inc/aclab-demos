@@ -1,0 +1,12 @@
+{
+  "name": "ucp-own-store-buyer",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "setup:claude": "node scripts/setup.mjs"
+  },
+  "dependencies": {
+    "@shopify/ucp-cli": "0.9.0"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+.ucp/
+databases/*.db
+databases/aclab/
+vendor/
+results/
+databases/conformance/
+databases/signatures/
+databases/identity/
+databases/v0825/

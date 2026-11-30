@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": ["Bash(ucp:*)"],
+    "deny": [
+      "WebFetch",
+      "WebSearch",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(sqlite3:*)",
+      "Read({{DEMO_DIR}}/store/**)",
+      "Grep({{DEMO_DIR}}/store/**)",
+      "Glob({{DEMO_DIR}}/store/**)",
+      "Read({{DEMO_DIR}}/README.md)"
+    ]
+  },
+  "env": {
+    "PATH": "{{BUYER_DIR}}/node_modules/.bin:{{PATH}}",
+    "UCP_BUSINESS": "http://localhost:8182",
+    "UCP_HOME": "{{BUYER_DIR}}/.ucp",
+    "UCP_TEST_ALLOW_INSECURE_LOCALHOST": "true",
+    "UCP_ON_ESCALATION": "node {{BUYER_DIR}}/scripts/open-escalation.mjs"
+  }
+}
