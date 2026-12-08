@@ -9,16 +9,24 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 : "${NLWEB_SRC:?set NLWEB_SRC to a clean nlweb-ai/NLWeb checkout at b423f15}"
 
+# One patch per purpose; a patch may cover several files.
 make_patch() {
-  local rel="$1" name="$2" tmp
+  local name="$1" out rel tmp
+  shift
+  out="${HERE}/patches/${name}.patch"
   tmp="$(mktemp)"
-  (cd "${NLWEB_SRC}" && git show "HEAD:${rel}") > "${tmp}"
-  diff -u --label "a/${rel}" --label "b/${rel}" "${tmp}" "${HERE}/overrides/${rel}" \
-    > "${HERE}/patches/${name}.patch" || true
+  : > "${out}"
+  for rel in "$@"; do
+    (cd "${NLWEB_SRC}" && git show "HEAD:${rel}") > "${tmp}"
+    diff -u --label "a/${rel}" --label "b/${rel}" "${tmp}" "${HERE}/overrides/${rel}" \
+      >> "${out}" || true
+  done
   rm -f "${tmp}"
-  echo "wrote patches/${name}.patch ($(grep -c '^[+-]' "${HERE}/patches/${name}.patch") changed lines)"
+  echo "wrote patches/${name}.patch ($(grep -c '^[+-]' "${out}") changed lines)"
 }
 
-make_patch AskAgent/python/llm_providers/anthropic.py P1-anthropic-provider
-make_patch AskAgent/python/core/llm.py P2-high-level-limits
-make_patch AskAgent/python/webserver/middleware/auth.py P4-auth-shared-secret
+make_patch P1-anthropic-provider AskAgent/python/llm_providers/anthropic.py
+make_patch P2-high-level-limits AskAgent/python/core/llm.py
+make_patch P4-auth-shared-secret \
+  AskAgent/python/webserver/middleware/auth.py \
+  AskAgent/python/core/utils/nlweb_client.py

@@ -26,7 +26,7 @@ const DEFAULT_TIMEOUT_MS = 55_000;
 export function upstreamFromEnv(env: Record<string, string | undefined> = process.env): NlwebUpstream {
   const origin = env.NLWEB_ORIGIN;
   if (!origin) {
-    throw new Error("NLWEB_ORIGIN が未設定です(例: https://nlweb-server.up.railway.app)");
+    throw new Error("NLWEB_ORIGIN が未設定です(例: http://127.0.0.1:8000)");
   }
   const timeout = env.NLWEB_TIMEOUT_MS ? Number.parseInt(env.NLWEB_TIMEOUT_MS, 10) : DEFAULT_TIMEOUT_MS;
   if (!Number.isFinite(timeout) || timeout <= 0) {

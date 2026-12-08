@@ -6,7 +6,7 @@ import { PUBLIC_DEMO_ORIGIN } from "../../core/origin.ts";
 
 /**
  * 開発者向けのページ。参照実装の版、当てたパッチ、上限、curl の例、tools/list の生の応答。
- * 読者に見せてよい情報だけを置く。NLWeb サーバ側のモデル名は Railway の環境変数にあり、ここには出ない。
+ * 読者に見せてよい情報だけを置く。NLWeb サーバ側のモデル名は server/startup.sh と環境変数にあり、ここには出ない。
  */
 export const dynamic = "force-dynamic";
 

@@ -24,7 +24,6 @@ from core.utils.utils import sanitize_log
 logger = logging.getLogger(__name__)
 
 SHARED_SECRET_ENV = "NLWEB_SHARED_SECRET"
-LOOPBACK_REMOTES = {'127.0.0.1', '::1'}
 
 # Endpoints that stay open even when the shared secret is enforced (health checks, static UI)
 ALWAYS_PUBLIC: set[str] = {'/', '/health', '/ready'}
@@ -72,11 +71,12 @@ async def auth_middleware(request: web.Request, handler):
     path = request.path
 
     # ACLAB: shared-secret mode. Exact match only, constant-time comparison.
-    # Loopback callers are the server's own who_and_search / multi-site path (hardcoded
-    # http://localhost:8000); inside the container nothing else can reach that address.
+    # No exemption for loopback callers: on Vercel every external request reaches the container
+    # from 127.0.0.1 (measured 2026-12-08), so the address says nothing about the caller. The
+    # server's own calls carry the secret instead (core/utils/nlweb_client.py).
     shared_secret = os.environ.get(SHARED_SECRET_ENV)
     if shared_secret:
-        if path in ALWAYS_PUBLIC or _is_static(path) or request.remote in LOOPBACK_REMOTES:
+        if path in ALWAYS_PUBLIC or _is_static(path):
             return await handler(request)
         token = _bearer(request)
         if not token or not hmac.compare_digest(token, shared_secret):

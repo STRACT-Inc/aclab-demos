@@ -21,8 +21,8 @@ export const NLWEB_META = {
     },
     {
       id: "P4",
-      file: "AskAgent/python/webserver/middleware/auth.py",
-      why: "共有シークレットの厳密一致。/ask も保護する(参照実装は空でない Bearer を何でも通す)",
+      file: "AskAgent/python/webserver/middleware/auth.py, core/utils/nlweb_client.py",
+      why: "共有シークレットの厳密一致。/ask も保護し、サーバが自分を呼ぶときも同じシークレットを送る(参照実装は空でない Bearer を何でも通す)",
     },
   ],
   embeddingModel: "gemini-embedding-001 (Gemini)",

@@ -34,7 +34,8 @@ curl -G 'http://localhost:8000/ask' \
 | `Dockerfile` | python:3.12-slim; fetches the pinned tarball, installs `requirements.lock`, copies overrides, config and data |
 | `overrides/AskAgent/python/llm_providers/anthropic.py` | P1: user-first messages, no `temperature`, explicit thinking, first text block |
 | `overrides/AskAgent/python/core/llm.py` | P2: lifts the 8 s / 512-token defaults of high-level calls to 30 s / 2,048 tokens |
-| `overrides/AskAgent/python/webserver/middleware/auth.py` | P4: exact shared-secret match on every non-public path, including `/ask` |
+| `overrides/AskAgent/python/webserver/middleware/auth.py` | P4: exact shared-secret match on every non-public path, including `/ask`; no loopback exemption |
+| `overrides/AskAgent/python/core/utils/nlweb_client.py` | P4: the server sends the shared secret when it calls itself |
 | `patches/*.patch` | Unified diffs of the overrides against upstream (`scripts/make-patches.sh`) |
 | `config/config_llm.yaml` | Anthropic only; model names from `NLWEB_LLM_HIGH` / `NLWEB_LLM_LOW` |
 | `config/config_embedding.yaml` | Gemini embeddings; model from `NLWEB_EMBEDDING_MODEL` |
