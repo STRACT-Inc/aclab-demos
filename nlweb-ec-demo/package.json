@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@aclab/demo-guard": "workspace:*",
-    "next": "16.3.0",
+    "next": "16.4.5",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "zod": "3.25.76"
